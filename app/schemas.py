@@ -16,7 +16,8 @@ EXAMPLE = {
 
 
 class ProductCreate(BaseModel):
-    model_config = ConfigDict(json_schema_extra={"example": EXAMPLE})
+    # 앞뒤 공백을 제거한 뒤 min_length를 검사하므로 "   " 같은 값은 422로 거부된다.
+    model_config = ConfigDict(str_strip_whitespace=True, json_schema_extra={"example": EXAMPLE})
 
     name: str = Field(min_length=1, max_length=100)
     category: str = Field(min_length=1, max_length=50)
@@ -29,7 +30,9 @@ class ProductCreate(BaseModel):
 class ProductUpdate(BaseModel):
     """PATCH용: 보낸 필드만 수정한다. 모두 선택값."""
 
-    model_config = ConfigDict(json_schema_extra={"example": {"price": 1490000, "tags": ["apple", "sale"]}})
+    model_config = ConfigDict(
+        str_strip_whitespace=True, json_schema_extra={"example": {"price": 1490000, "tags": ["apple", "sale"]}}
+    )
 
     name: str | None = Field(default=None, min_length=1, max_length=100)
     category: str | None = Field(default=None, min_length=1, max_length=50)

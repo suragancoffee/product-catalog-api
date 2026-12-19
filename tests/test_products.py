@@ -1,3 +1,5 @@
+from app import database
+
 URL = "/api/v1/products"
 
 LAPTOP = {
@@ -29,6 +31,16 @@ async def test_health(client):
     assert res.json() == {"status": "ok", "mongo": "ok"}
 
 
+async def test_health_returns_503_when_db_down(client, monkeypatch):
+    class DownDB:
+        async def command(self, *args):
+            raise ConnectionError("mongo is down")
+
+    monkeypatch.setattr(database, "get_db", lambda: DownDB())
+    res = await client.get("/health")
+    assert res.status_code == 503
+
+
 async def test_create_and_get(client):
     created = await create(client, LAPTOP)
     assert len(created["id"]) == 24
@@ -43,6 +55,14 @@ async def test_create_and_get(client):
 async def test_create_validation_error(client):
     res = await client.post(URL, json={**LAPTOP, "price": -1})
     assert res.status_code == 422
+
+
+async def test_whitespace_only_name_is_rejected(client):
+    res = await client.post(URL, json={**LAPTOP, "name": "   "})
+    assert res.status_code == 422
+
+    created = await create(client, {**LAPTOP, "name": "  MacBook  "})
+    assert created["name"] == "MacBook"  # 앞뒤 공백 제거
 
 
 async def test_list_filters(client):

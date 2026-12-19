@@ -1,5 +1,7 @@
 # Product Catalog API
 
+[![CI](https://github.com/suragancoffee/product-catalog-api/actions/workflows/ci.yml/badge.svg)](https://github.com/suragancoffee/product-catalog-api/actions/workflows/ci.yml)
+
 FastAPI + MongoDB + Docker로 만든 **상품 카탈로그 CRUD API**입니다.
 카테고리마다 서로 다른 상품 스펙을 하나의 컬렉션에 유연하게 저장합니다.
 
@@ -122,7 +124,8 @@ pytest -v
 ```
 
 검증 범위: 생성 → 조회 → 필터(카테고리/태그/키워드/가격) → 페이지네이션·정렬 → 부분 수정 → 삭제,
-그리고 입력 검증(`422`), 잘못된 ObjectId(`400`), 없는 ID(`404`) 에러 케이스.
+그리고 입력 검증(`422`, 공백만 있는 이름 포함), 잘못된 ObjectId(`400`), 없는 ID(`404`), DB 장애 시 헬스체크(`503`).
+push마다 GitHub Actions가 `pytest`와 `docker build`를 자동으로 실행합니다.
 
 ## 의도적으로 제외한 것
 
